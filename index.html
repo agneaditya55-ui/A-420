@@ -101,6 +101,17 @@
             width: 100%; border-radius: 16px; margin-top: 1rem;
             box-shadow: 0 12px 40px rgba(0,0,0,0.5); animation: fadeIn 0.8s ease;
         }
+        .download-btn {
+            width: 100%; padding: 0.85rem; margin-top: 1rem;
+            border: none; border-radius: 12px; font-size: 1rem; font-weight: 700;
+            cursor: pointer; color: #fff;
+            background: linear-gradient(135deg, #10b981, #06b6d4);
+            transition: all 0.3s ease;
+        }
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
+        }
         .loader { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2rem; }
         .spinner {
             width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.15);
@@ -216,8 +227,28 @@
                 <div class="card result-card">
                     <h2><span class="icon">🎉</span> ${title}</h2>
                     <div id="result-holder"></div>
+                    <button class="download-btn" onclick="downloadImage()">⬇️ Download Image</button>
                 </div>`;
             document.getElementById('result-holder').appendChild(imageElement);
+        }
+
+        async function downloadImage() {
+            const img = document.querySelector('#result-holder img');
+            if (!img) return;
+            try {
+                const response = await fetch(img.src);
+                const blob = await response.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `ai-image-${Date.now()}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            } catch (e) {
+                window.open(img.src, '_blank');
+            }
         }
 
         async function generateImage() {
