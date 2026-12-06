@@ -258,7 +258,7 @@
             btn.disabled = true;
             showLoader("Creating your image...");
             try {
-                const imageElement = await puter.ai.txt2img(prompt, { model: "gpt-image-1" });
+                const imageElement = await puter.ai.txt2img(prompt, { model: "gpt-image-2" });
                 showResult(imageElement, "Your Generated Image");
             } catch (error) {
                 showError(error.message || "Something went wrong. Please try again.");
