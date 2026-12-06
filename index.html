@@ -30,6 +30,21 @@
         }
         .header p { color: rgba(255,255,255,0.7); font-size: 1rem; }
         
+        /* Engine Selector */
+        .engine-selector {
+            display: flex; justify-content: center; margin-bottom: 1.5rem;
+        }
+        .engine-selector select {
+            padding: 0.8rem 1.5rem; border-radius: 12px; font-size: 1rem;
+            font-weight: bold; background: rgba(255,255,255,0.1);
+            color: #fff; border: 1px solid rgba(255,255,255,0.2);
+            outline: none; cursor: pointer; appearance: none;
+            text-align: center; backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+        .engine-selector select option { background: #1a1a2e; color: #fff; }
+        .engine-selector select:hover { border-color: #a78bfa; }
+
         /* Dashboard Styles */
         .dashboard {
             background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
@@ -52,9 +67,7 @@
             padding: 2rem; margin-bottom: 1.5rem;
             box-shadow: 0 8px 32px rgba(0,0,0,0.3);
             animation: fadeInUp 0.8s ease backwards;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-        .card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
         .card h2 { font-size: 1.3rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
         .card h2 .icon { font-size: 1.5rem; }
         textarea {
@@ -82,18 +95,17 @@
             transition: all 0.3s ease; margin-bottom: 1rem;
             background: rgba(255,255,255,0.03);
         }
-        .drop-zone:hover, .drop-zone.dragover { border-color: #a78bfa; background: rgba(167,139,250,0.1); transform: scale(1.01); }
+        .drop-zone:hover, .drop-zone.dragover { border-color: #a78bfa; background: rgba(167,139,250,0.1); }
         .drop-zone.has-image { padding: 1rem; border-style: solid; border-color: #8b5cf6; }
         .drop-zone .drop-icon { font-size: 2.5rem; margin-bottom: 0.5rem; display: block; }
         .drop-zone .drop-text { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
-        .drop-zone .drop-text strong { color: #a78bfa; }
         .preview-container { position: relative; display: inline-block; max-width: 100%; }
         .preview-container img { max-width: 100%; max-height: 250px; border-radius: 12px; display: block; }
         .remove-btn { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #ef4444; color: #fff; font-size: 1.2rem; cursor: pointer; }
         
         #output-area { animation: fadeIn 0.5s ease; }
         .result-card { animation: fadeInUp 0.6s ease; }
-        .result-card img { width: 100%; border-radius: 16px; margin-top: 1rem; box-shadow: 0 12px 40px rgba(0,0,0,0.5); animation: fadeIn 0.8s ease; }
+        .result-card img { width: 100%; border-radius: 16px; margin-top: 1rem; box-shadow: 0 12px 40px rgba(0,0,0,0.5); }
         .download-btn { width: 100%; padding: 0.85rem; margin-top: 1rem; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; color: #fff; background: linear-gradient(135deg, #10b981, #06b6d4); transition: all 0.3s ease; }
         .download-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4); }
         
@@ -109,10 +121,18 @@
             <p>Create and transform images with the power of AI</p>
         </header>
 
-        <!-- Dashboard -->
+        <!-- Engine Selector -->
+        <div class="engine-selector">
+            <select id="engine-select" onchange="handleEngineChange()">
+                <option value="puter">💎 Puter AI (High Quality, Requires Login)</option>
+                <option value="pollinations">🌍 Free Unlimited (No Login Needed)</option>
+            </select>
+        </div>
+
+        <!-- Dashboard (Only shows when Puter is selected) -->
         <div class="dashboard" id="usage-dashboard">
             <div class="stat-row">
-                <span class="stat-label">Monthly Credits</span>
+                <span class="stat-label">Monthly Credits (Puter)</span>
                 <span class="stat-value" id="monthly-credits-text">Loading...</span>
             </div>
             <div class="progress-container">
@@ -158,21 +178,27 @@
         const previewImg = document.getElementById('preview-img');
         const previewContainer = document.getElementById('preview-container');
         const dropPlaceholder = document.getElementById('drop-placeholder');
+        const engineSelect = document.getElementById('engine-select');
         
         let currentImageDataUrl = null;
 
-        // --- DAILY LIMIT SETTINGS ---
         const DAILY_RECOMMENDED_LIMIT = 5; 
-        const TOTAL_MONTHLY_CREDITS = 1000; // Standard Puter starting balance
+        const TOTAL_MONTHLY_CREDITS = 1000; 
 
-        // Initialize UI on load
         window.addEventListener('load', async () => {
-            await updateUsageDashboard();
+            handleEngineChange();
         });
 
-        // Update Credit Bar and Daily Count
+        function handleEngineChange() {
+            if (engineSelect.value === 'puter') {
+                document.getElementById('usage-dashboard').style.display = 'flex';
+                updateUsageDashboard();
+            } else {
+                document.getElementById('usage-dashboard').style.display = 'none';
+            }
+        }
+
         async function updateUsageDashboard() {
-            // 1. Fetch Daily Usage from LocalStorage (Yeh hamesha chalega)
             const today = new Date().toDateString(); 
             let dailyData = JSON.parse(localStorage.getItem('puter_daily_usage'));
             
@@ -182,60 +208,50 @@
             }
             document.getElementById('daily-usage-text').innerText = `${dailyData.count} / ${DAILY_RECOMMENDED_LIMIT}`;
 
-            // 2. Fetch Real-time Monthly Usage from Puter
             try {
                 if (typeof puter !== 'undefined' && puter.auth.isSignedIn()) {
                     const usage = await puter.auth.getMonthlyUsage();
                     const remaining = usage.allowanceInfo.remaining;
                     
                     document.getElementById('monthly-credits-text').innerText = `${Math.floor(remaining)} Credits Remaining`;
-                    
                     const percentage = (remaining / TOTAL_MONTHLY_CREDITS) * 100;
                     const bar = document.getElementById('monthly-bar-fill');
                     bar.style.width = `${percentage}%`;
                     
-                    if (percentage < 20) {
-                        bar.className = 'progress-fill danger';
-                    } else if (percentage < 50) {
-                        bar.className = 'progress-fill warning';
-                    } else {
-                        bar.className = 'progress-fill';
-                    }
+                    if (percentage < 20) bar.className = 'progress-fill danger';
+                    else if (percentage < 50) bar.className = 'progress-fill warning';
+                    else bar.className = 'progress-fill';
                 } else {
-                    document.getElementById('monthly-credits-text').innerText = "Sign in to view";
+                    document.getElementById('monthly-credits-text').innerText = "Sign in required";
                 }
             } catch (e) {
-                console.log("Error fetching credits:", e);
-                document.getElementById('monthly-credits-text').innerText = "Sign in to view";
+                document.getElementById('monthly-credits-text').innerText = "Sign in required";
             }
         }
 
-        // Function to check limits before generating
         function checkDailyLimit() {
+            if (engineSelect.value === 'pollinations') return true; // No limits for Pollinations
+
             const dailyData = JSON.parse(localStorage.getItem('puter_daily_usage'));
             if (dailyData && dailyData.count >= DAILY_RECOMMENDED_LIMIT) {
-                const proceed = confirm(`⚠️ Warning: Aap aaj ki recommended limit (${DAILY_RECOMMENDED_LIMIT} images) tak pahunch gaye hain.\n\nKya aap phir bhi generate karna chahte hain? (Isse aapka monthly credit jaldi khatam ho sakta hai)`);
-                return proceed;
+                return confirm(`⚠️ Warning: Recommended limit reached. Proceed anyway? (This will use your Puter credits faster)`);
             }
             return true; 
         }
 
-        // Function to log usage after successful generation
         function logGeneration() {
+            if (engineSelect.value === 'pollinations') return; // Don't log Pollinations
+
             const today = new Date().toDateString();
             let dailyData = JSON.parse(localStorage.getItem('puter_daily_usage')) || { date: today, count: 0 };
             
-            if (dailyData.date === today) {
-                dailyData.count += 1;
-            } else {
-                dailyData = { date: today, count: 1 }; 
-            }
+            if (dailyData.date === today) dailyData.count += 1;
+            else dailyData = { date: today, count: 1 }; 
             
             localStorage.setItem('puter_daily_usage', JSON.stringify(dailyData));
             updateUsageDashboard(); 
         }
 
-        // --- UI LOGIC (Drag & Drop, etc.) ---
         dropZone.addEventListener('click', () => fileInput.click());
         dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
         dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
@@ -285,7 +301,7 @@
                     <button class="download-btn" onclick="downloadImage()">⬇️ Download Image</button>
                 </div>`;
             document.getElementById('result-holder').appendChild(imageElement);
-            logGeneration(); // Log the usage after showing result
+            logGeneration(); 
         }
 
         async function downloadImage() {
@@ -302,20 +318,30 @@
             } catch (e) { window.open(img.src, '_blank'); }
         }
 
-        // --- API CALLS ---
         async function generateImage() {
             const prompt = document.getElementById('prompt-input').value.trim();
             if (!prompt) { alert("Please enter a prompt first!"); return; }
-            
             if (!checkDailyLimit()) return; 
 
             const btn = document.getElementById('generate-btn');
             btn.disabled = true;
             showLoader("Creating your image...");
+
             try {
-                const imageElement = await puter.ai.txt2img(prompt, { model: "gpt-image-2" });
-                showResult(imageElement, "Your Generated Image");
-                updateUsageDashboard(); // Update credits after success
+                if (engineSelect.value === 'pollinations') {
+                    const seed = Math.floor(Math.random() * 1000000);
+                    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${seed}`;
+                    
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.src = url;
+                    img.onload = () => showResult(img, "Your Generated Image (Free Mode)");
+                    img.onerror = () => showError("Free Engine is busy. Please try again in 15 seconds.");
+                } else {
+                    const imageElement = await puter.ai.txt2img(prompt, { model: "gpt-image-2" });
+                    showResult(imageElement, "Your Generated Image (Puter Mode)");
+                    updateUsageDashboard(); 
+                }
             } catch (error) {
                 showError(error.message || "Something went wrong.");
             } finally {
@@ -327,19 +353,37 @@
             const editPrompt = document.getElementById('edit-prompt-input').value.trim();
             if (!currentImageDataUrl) { alert("Please upload an image first!"); return; }
             if (!editPrompt) { alert("Please describe the changes you want!"); return; }
-            
             if (!checkDailyLimit()) return; 
 
             const btn = document.getElementById('edit-btn');
             btn.disabled = true;
             showLoader("Transforming your image...");
+
             try {
-                const imageElement = await puter.ai.txt2img(editPrompt, {
-                    model: "gemini-3.1-flash-image",
-                    input_images: [currentImageDataUrl]
-                });
-                showResult(imageElement, "Your Edited Image");
-                updateUsageDashboard(); // Update credits after success
+                if (engineSelect.value === 'pollinations') {
+                    // Note: Free Mode editing requires small images. We add a check to prevent crash.
+                    if(currentImageDataUrl.length > 200000) {
+                        showError("Image is too large for Free Mode editing. Please upload a smaller image or switch to Puter AI.");
+                        btn.disabled = false;
+                        return;
+                    }
+                    const seed = Math.floor(Math.random() * 1000000);
+                    // Using Kontext model for image editing
+                    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(editPrompt)}?model=kontext&image=${encodeURIComponent(currentImageDataUrl)}&nologo=true&seed=${seed}`;
+                    
+                    const img = new Image();
+                    img.crossOrigin = "anonymous";
+                    img.src = url;
+                    img.onload = () => showResult(img, "Your Edited Image (Free Mode)");
+                    img.onerror = () => showError("Free editing failed. Try a smaller image or switch to Puter.");
+                } else {
+                    const imageElement = await puter.ai.txt2img(editPrompt, {
+                        model: "gemini-3.1-flash-image",
+                        input_images: [currentImageDataUrl]
+                    });
+                    showResult(imageElement, "Your Edited Image (Puter Mode)");
+                    updateUsageDashboard(); 
+                }
             } catch (error) {
                 showError(error.message || "Something went wrong.");
             } finally {
