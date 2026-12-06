@@ -20,7 +20,7 @@
             color: #fff; padding: 2rem 1rem;
         }
         .app-wrapper { max-width: 900px; margin: 0 auto; animation: fadeInUp 0.8s ease; }
-        .header { text-align: center; margin-bottom: 2.5rem; }
+        .header { text-align: center; margin-bottom: 1.5rem; }
         .header h1 {
             font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800;
             background: linear-gradient(135deg, #a78bfa, #f472b6, #60a5fa);
@@ -29,6 +29,22 @@
             animation: float 3s ease-in-out infinite;
         }
         .header p { color: rgba(255,255,255,0.7); font-size: 1rem; }
+        
+        /* Dashboard Styles */
+        .dashboard {
+            background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem;
+            display: flex; flex-direction: column; gap: 1rem;
+            animation: fadeInUp 0.6s ease backwards;
+        }
+        .stat-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.95rem;}
+        .stat-label { color: rgba(255,255,255,0.8); font-weight: 600; }
+        .stat-value { font-weight: 700; color: #a78bfa; }
+        .progress-container { width: 100%; height: 12px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-top: 5px;}
+        .progress-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981, #34d399); border-radius: 10px; transition: width 0.5s ease; }
+        .progress-fill.warning { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .progress-fill.danger { background: linear-gradient(90deg, #ef4444, #f87171); }
+
         .card {
             background: rgba(255,255,255,0.08); backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
@@ -39,90 +55,51 @@
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
         .card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
-        .card:nth-child(2) { animation-delay: 0.15s; }
-        .card:nth-child(3) { animation-delay: 0.3s; }
         .card h2 { font-size: 1.3rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
         .card h2 .icon { font-size: 1.5rem; }
-        input[type="text"], textarea {
+        textarea {
             width: 100%; padding: 0.9rem 1.1rem;
             background: rgba(255,255,255,0.1);
             border: 1px solid rgba(255,255,255,0.2); border-radius: 12px;
             color: #fff; font-size: 1rem; font-family: inherit; outline: none;
             transition: all 0.3s ease; margin-bottom: 1rem; resize: vertical;
         }
-        input[type="text"]::placeholder, textarea::placeholder { color: rgba(255,255,255,0.4); }
-        input[type="text"]:focus, textarea:focus {
-            border-color: #a78bfa; background: rgba(255,255,255,0.15);
-            box-shadow: 0 0 0 3px rgba(167,139,250,0.2);
-        }
+        textarea::placeholder { color: rgba(255,255,255,0.4); }
+        textarea:focus { border-color: #a78bfa; background: rgba(255,255,255,0.15); box-shadow: 0 0 0 3px rgba(167,139,250,0.2); }
         .btn {
             width: 100%; padding: 1rem; border: none; border-radius: 12px;
             font-size: 1rem; font-weight: 700; cursor: pointer; color: #fff;
             background: linear-gradient(135deg, #8b5cf6, #ec4899);
             background-size: 200% 200%;
-            transition: all 0.3s ease; position: relative; overflow: hidden;
+            transition: all 0.3s ease;
         }
-        .btn:hover:not(:disabled) {
-            background-position: 100% 100%; transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(139,92,246,0.4);
-        }
-        .btn:active:not(:disabled) { transform: translateY(0); }
+        .btn:hover:not(:disabled) { background-position: 100% 100%; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(139,92,246,0.4); }
         .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn .btn-text { position: relative; z-index: 1; }
+        
         .drop-zone {
             border: 2px dashed rgba(255,255,255,0.3); border-radius: 16px;
             padding: 2.5rem 1rem; text-align: center; cursor: pointer;
             transition: all 0.3s ease; margin-bottom: 1rem;
             background: rgba(255,255,255,0.03);
         }
-        .drop-zone:hover, .drop-zone.dragover {
-            border-color: #a78bfa; background: rgba(167,139,250,0.1);
-            transform: scale(1.01);
-        }
+        .drop-zone:hover, .drop-zone.dragover { border-color: #a78bfa; background: rgba(167,139,250,0.1); transform: scale(1.01); }
         .drop-zone.has-image { padding: 1rem; border-style: solid; border-color: #8b5cf6; }
         .drop-zone .drop-icon { font-size: 2.5rem; margin-bottom: 0.5rem; display: block; }
         .drop-zone .drop-text { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
         .drop-zone .drop-text strong { color: #a78bfa; }
         .preview-container { position: relative; display: inline-block; max-width: 100%; }
-        .preview-container img {
-            max-width: 100%; max-height: 250px; border-radius: 12px;
-            display: block; animation: fadeIn 0.5s ease;
-        }
-        .remove-btn {
-            position: absolute; top: -10px; right: -10px; width: 32px; height: 32px;
-            border-radius: 50%; border: none; background: #ef4444; color: #fff;
-            font-size: 1.2rem; cursor: pointer;
-            box-shadow: 0 4px 10px rgba(239,68,68,0.4); transition: all 0.2s ease;
-        }
-        .remove-btn:hover { transform: scale(1.1) rotate(90deg); background: #dc2626; }
+        .preview-container img { max-width: 100%; max-height: 250px; border-radius: 12px; display: block; }
+        .remove-btn { position: absolute; top: -10px; right: -10px; width: 32px; height: 32px; border-radius: 50%; border: none; background: #ef4444; color: #fff; font-size: 1.2rem; cursor: pointer; }
+        
         #output-area { animation: fadeIn 0.5s ease; }
         .result-card { animation: fadeInUp 0.6s ease; }
-        .result-card img {
-            width: 100%; border-radius: 16px; margin-top: 1rem;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.5); animation: fadeIn 0.8s ease;
-        }
-        .download-btn {
-            width: 100%; padding: 0.85rem; margin-top: 1rem;
-            border: none; border-radius: 12px; font-size: 1rem; font-weight: 700;
-            cursor: pointer; color: #fff;
-            background: linear-gradient(135deg, #10b981, #06b6d4);
-            transition: all 0.3s ease;
-        }
-        .download-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4);
-        }
+        .result-card img { width: 100%; border-radius: 16px; margin-top: 1rem; box-shadow: 0 12px 40px rgba(0,0,0,0.5); animation: fadeIn 0.8s ease; }
+        .download-btn { width: 100%; padding: 0.85rem; margin-top: 1rem; border: none; border-radius: 12px; font-size: 1rem; font-weight: 700; cursor: pointer; color: #fff; background: linear-gradient(135deg, #10b981, #06b6d4); transition: all 0.3s ease; }
+        .download-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.4); }
+        
         .loader { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2rem; }
-        .spinner {
-            width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.15);
-            border-top-color: #a78bfa; border-radius: 50%; animation: spin 1s linear infinite;
-        }
-        .loader p { color: rgba(255,255,255,0.7); }
-        .error-msg {
-            background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4);
-            color: #fca5a5; padding: 1rem; border-radius: 12px;
-            text-align: center; animation: fadeIn 0.3s ease;
-        }
+        .spinner { width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.15); border-top-color: #a78bfa; border-radius: 50%; animation: spin 1s linear infinite; }
+        .error-msg { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); color: #fca5a5; padding: 1rem; border-radius: 12px; text-align: center; }
     </style>
 </head>
 <body>
@@ -132,12 +109,25 @@
             <p>Create and transform images with the power of AI</p>
         </header>
 
+        <!-- NEW: Credit & Usage Dashboard -->
+        <div class="dashboard" id="usage-dashboard" style="display:none;">
+            <div class="stat-row">
+                <span class="stat-label">Monthly Credits</span>
+                <span class="stat-value" id="monthly-credits-text">Loading...</span>
+            </div>
+            <div class="progress-container">
+                <div class="progress-fill" id="monthly-bar-fill"></div>
+            </div>
+            <div class="stat-row" style="margin-top: 10px;">
+                <span class="stat-label">Daily Generations (Recommended: 5)</span>
+                <span class="stat-value" id="daily-usage-text">0 / 5</span>
+            </div>
+        </div>
+
         <div class="card">
             <h2><span class="icon">🎨</span> Generate New Image</h2>
-            <textarea id="prompt-input" rows="3" placeholder="Describe the image you want to create... (e.g., A serene mountain landscape at sunset with golden clouds)"></textarea>
-            <button class="btn" id="generate-btn" onclick="generateImage()">
-                <span class="btn-text">✨ Generate Image</span>
-            </button>
+            <textarea id="prompt-input" rows="3" placeholder="Describe the image you want to create..."></textarea>
+            <button class="btn" id="generate-btn" onclick="generateImage()">✨ Generate Image</button>
         </div>
 
         <div class="card">
@@ -145,10 +135,7 @@
             <div class="drop-zone" id="drop-zone">
                 <div id="drop-placeholder">
                     <span class="drop-icon">📸</span>
-                    <div class="drop-text">
-                        <strong>Click to browse</strong> or drag & drop an image here<br>
-                        <small>Supports JPG, PNG, WEBP</small>
-                    </div>
+                    <div class="drop-text"><strong>Click to browse</strong> or drag & drop an image here</div>
                 </div>
                 <div class="preview-container" id="preview-container" style="display:none;">
                     <img id="preview-img" alt="Preview">
@@ -156,10 +143,8 @@
                 </div>
                 <input type="file" id="file-input" accept="image/*" style="display:none;">
             </div>
-            <textarea id="edit-prompt-input" rows="3" placeholder="What would you like to change? (e.g., Make the sky purple and add stars)"></textarea>
-            <button class="btn" id="edit-btn" onclick="editImage()">
-                <span class="btn-text">🪄 Edit Image</span>
-            </button>
+            <textarea id="edit-prompt-input" rows="3" placeholder="What would you like to change?"></textarea>
+            <button class="btn" id="edit-btn" onclick="editImage()">🪄 Edit Image</button>
         </div>
 
         <div id="output-area"></div>
@@ -173,8 +158,91 @@
         const previewImg = document.getElementById('preview-img');
         const previewContainer = document.getElementById('preview-container');
         const dropPlaceholder = document.getElementById('drop-placeholder');
+        
         let currentImageDataUrl = null;
 
+        // --- DAILY LIMIT SETTINGS ---
+        const DAILY_RECOMMENDED_LIMIT = 5; 
+        const TOTAL_MONTHLY_CREDITS = 1000; // Standard Puter starting balance
+
+        // Initialize UI on load
+        window.addEventListener('load', async () => {
+            // Check if user is signed in, then show dashboard
+            if (typeof puter !== 'undefined' && puter.auth.isSignedIn()) {
+                document.getElementById('usage-dashboard').style.display = 'flex';
+                await updateUsageDashboard();
+            }
+        });
+
+        // Update Credit Bar and Daily Count
+        async function updateUsageDashboard() {
+            try {
+                // 1. Fetch Real-time Monthly Usage from Puter
+                const usage = await puter.auth.getMonthlyUsage();
+                const remaining = usage.allowanceInfo.remaining;
+                
+                // Update Text
+                document.getElementById('monthly-credits-text').innerText = `${Math.floor(remaining)} Credits Remaining`;
+                
+                // Update Progress Bar
+                const percentage = (remaining / TOTAL_MONTHLY_CREDITS) * 100;
+                const bar = document.getElementById('monthly-bar-fill');
+                bar.style.width = `${percentage}%`;
+                
+                // Color coding based on remaining credits
+                if (percentage < 20) {
+                    bar.className = 'progress-fill danger';
+                } else if (percentage < 50) {
+                    bar.className = 'progress-fill warning';
+                } else {
+                    bar.className = 'progress-fill';
+                }
+
+                // 2. Fetch Daily Usage from LocalStorage
+                const today = new Date().toDateString(); // e.g., "Mon Jan 01 2024"
+                let dailyData = JSON.parse(localStorage.getItem('puter_daily_usage'));
+                
+                // If it's a new day, reset the daily counter
+                if (!dailyData || dailyData.date !== today) {
+                    dailyData = { date: today, count: 0 };
+                    localStorage.setItem('puter_daily_usage', JSON.stringify(dailyData));
+                }
+                
+                // Update Daily Text
+                document.getElementById('daily-usage-text').innerText = `${dailyData.count} / ${DAILY_RECOMMENDED_LIMIT}`;
+                
+            } catch (e) {
+                console.log("Not signed in yet or error fetching usage.");
+            }
+        }
+
+        // Function to check limits before generating
+        function checkDailyLimit() {
+            const dailyData = JSON.parse(localStorage.getItem('puter_daily_usage'));
+            if (dailyData && dailyData.count >= DAILY_RECOMMENDED_LIMIT) {
+                // Warning popup (User can still choose to proceed)
+                const proceed = confirm(`⚠️ Warning: Aap aaj ki recommended limit (${DAILY_RECOMMENDED_LIMIT} images) tak pahunch gaye hain.\n\nKya aap phir bhi generate karna chahte hain? (Isse aapka monthly credit jaldi khatam ho sakta hai)`);
+                return proceed;
+            }
+            return true; // Allow generation
+        }
+
+        // Function to log usage after successful generation
+        function logGeneration() {
+            const today = new Date().toDateString();
+            let dailyData = JSON.parse(localStorage.getItem('puter_daily_usage')) || { date: today, count: 0 };
+            
+            if (dailyData.date === today) {
+                dailyData.count += 1;
+            } else {
+                dailyData = { date: today, count: 1 }; // Reset for new day
+            }
+            
+            localStorage.setItem('puter_daily_usage', JSON.stringify(dailyData));
+            updateUsageDashboard(); // Refresh the UI instantly
+        }
+
+        // --- UI LOGIC (Drag & Drop, etc.) ---
         dropZone.addEventListener('click', () => fileInput.click());
         dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
         dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
@@ -209,13 +277,7 @@
         }
 
         function showLoader(text) {
-            outputArea.innerHTML = `
-                <div class="card result-card">
-                    <div class="loader">
-                        <div class="spinner"></div>
-                        <p>${text}</p>
-                    </div>
-                </div>`;
+            outputArea.innerHTML = `<div class="card result-card"><div class="loader"><div class="spinner"></div><p>${text}</p></div></div>`;
         }
 
         function showError(msg) {
@@ -230,6 +292,7 @@
                     <button class="download-btn" onclick="downloadImage()">⬇️ Download Image</button>
                 </div>`;
             document.getElementById('result-holder').appendChild(imageElement);
+            logGeneration(); // Log the usage after showing result!
         }
 
         async function downloadImage() {
@@ -240,28 +303,29 @@
                 const blob = await response.blob();
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
-                a.href = url;
-                a.download = `ai-image-${Date.now()}.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                a.href = url; a.download = `ai-image-${Date.now()}.png`;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-            } catch (e) {
-                window.open(img.src, '_blank');
-            }
+            } catch (e) { window.open(img.src, '_blank'); }
         }
 
+        // --- API CALLS ---
         async function generateImage() {
             const prompt = document.getElementById('prompt-input').value.trim();
             if (!prompt) { alert("Please enter a prompt first!"); return; }
+            
+            if (!checkDailyLimit()) return; // Check daily limit warning
+
             const btn = document.getElementById('generate-btn');
             btn.disabled = true;
             showLoader("Creating your image...");
             try {
                 const imageElement = await puter.ai.txt2img(prompt, { model: "gpt-image-2" });
+                // If sign in popup was shown, show dashboard after success
+                document.getElementById('usage-dashboard').style.display = 'flex';
                 showResult(imageElement, "Your Generated Image");
             } catch (error) {
-                showError(error.message || "Something went wrong. Please try again.");
+                showError(error.message || "Something went wrong.");
             } finally {
                 btn.disabled = false;
             }
@@ -271,17 +335,21 @@
             const editPrompt = document.getElementById('edit-prompt-input').value.trim();
             if (!currentImageDataUrl) { alert("Please upload an image first!"); return; }
             if (!editPrompt) { alert("Please describe the changes you want!"); return; }
+            
+            if (!checkDailyLimit()) return; // Check daily limit warning
+
             const btn = document.getElementById('edit-btn');
             btn.disabled = true;
             showLoader("Transforming your image...");
             try {
                 const imageElement = await puter.ai.txt2img(editPrompt, {
-                    model: "gemini-2.5-flash-image-preview",
+                    model: "gemini-3.1-flash-image",
                     input_images: [currentImageDataUrl]
                 });
+                document.getElementById('usage-dashboard').style.display = 'flex';
                 showResult(imageElement, "Your Edited Image");
             } catch (error) {
-                showError(error.message || "Something went wrong. Please try again.");
+                showError(error.message || "Something went wrong.");
             } finally {
                 btn.disabled = false;
             }
