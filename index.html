@@ -230,7 +230,7 @@
         }
 
         function checkDailyLimit() {
-            if (engineSelect.value === 'pollinations') return true; // No limits for Pollinations
+            if (engineSelect.value === 'pollinations') return true;
 
             const dailyData = JSON.parse(localStorage.getItem('puter_daily_usage'));
             if (dailyData && dailyData.count >= DAILY_RECOMMENDED_LIMIT) {
@@ -240,7 +240,7 @@
         }
 
         function logGeneration() {
-            if (engineSelect.value === 'pollinations') return; // Don't log Pollinations
+            if (engineSelect.value === 'pollinations') return;
 
             const today = new Date().toDateString();
             let dailyData = JSON.parse(localStorage.getItem('puter_daily_usage')) || { date: today, count: 0 };
@@ -330,7 +330,8 @@
             try {
                 if (engineSelect.value === 'pollinations') {
                     const seed = Math.floor(Math.random() * 1000000);
-                    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${seed}`;
+                    // Added flux model and enhance=true for better quality
+                    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&nologo=true&seed=${seed}&model=flux&enhance=true`;
                     
                     const img = new Image();
                     img.crossOrigin = "anonymous";
@@ -361,21 +362,10 @@
 
             try {
                 if (engineSelect.value === 'pollinations') {
-                    // Note: Free Mode editing requires small images. We add a check to prevent crash.
-                    if(currentImageDataUrl.length > 200000) {
-                        showError("Image is too large for Free Mode editing. Please upload a smaller image or switch to Puter AI.");
-                        btn.disabled = false;
-                        return;
-                    }
-                    const seed = Math.floor(Math.random() * 1000000);
-                    // Using Kontext model for image editing
-                    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(editPrompt)}?model=kontext&image=${encodeURIComponent(currentImageDataUrl)}&nologo=true&seed=${seed}`;
-                    
-                    const img = new Image();
-                    img.crossOrigin = "anonymous";
-                    img.src = url;
-                    img.onload = () => showResult(img, "Your Edited Image (Free Mode)");
-                    img.onerror = () => showError("Free editing failed. Try a smaller image or switch to Puter.");
+                    // Pollinations image editing is currently unsupported/broken. Show clear error.
+                    showError("Free Unlimited mode abhi image editing support nahi karta. Kripya image edit karne ke liye upar diye gaye dropdown se 'Puter AI' chunein.");
+                    btn.disabled = false;
+                    return;
                 } else {
                     const imageElement = await puter.ai.txt2img(editPrompt, {
                         model: "gemini-3.1-flash-image",
