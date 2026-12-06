@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Image Studio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        @keyframes gradientShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+        @keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+        @keyframes spin { to{transform:rotate(360deg)} }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #533483);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: #fff; padding: 2rem 1rem;
+        }
+        .app-wrapper { max-width: 900px; margin: 0 auto; animation: fadeInUp 0.8s ease; }
+        .header { text-align: center; margin-bottom: 2.5rem; }
+        .header h1 {
+            font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800;
+            background: linear-gradient(135deg, #a78bfa, #f472b6, #60a5fa);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-clip: text; margin-bottom: 0.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+        .header p { color: rgba(255,255,255,0.7); font-size: 1rem; }
+        .card {
+            background: rgba(255,255,255,0.08); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.15); border-radius: 20px;
+            padding: 2rem; margin-bottom: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            animation: fadeInUp 0.8s ease backwards;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+        .card:nth-child(2) { animation-delay: 0.15s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+        .card h2 { font-size: 1.3rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+        .card h2 .icon { font-size: 1.5rem; }
+        input[type="text"], textarea {
+            width: 100%; padding: 0.9rem 1.1rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 12px;
+            color: #fff; font-size: 1rem; font-family: inherit; outline: none;
+            transition: all 0.3s ease; margin-bottom: 1rem; resize: vertical;
+        }
+        input[type="text"]::placeholder, textarea::placeholder { color: rgba(255,255,255,0.4); }
+        input[type="text"]:focus, textarea:focus {
+            border-color: #a78bfa; background: rgba(255,255,255,0.15);
+            box-shadow: 0 0 0 3px rgba(167,139,250,0.2);
+        }
+        .btn {
+            width: 100%; padding: 1rem; border: none; border-radius: 12px;
+            font-size: 1rem; font-weight: 700; cursor: pointer; color: #fff;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            background-size: 200% 200%;
+            transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .btn:hover:not(:disabled) {
+            background-position: 100% 100%; transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139,92,246,0.4);
+        }
+        .btn:active:not(:disabled) { transform: translateY(0); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn .btn-text { position: relative; z-index: 1; }
+        .drop-zone {
+            border: 2px dashed rgba(255,255,255,0.3); border-radius: 16px;
+            padding: 2.5rem 1rem; text-align: center; cursor: pointer;
+            transition: all 0.3s ease; margin-bottom: 1rem;
+            background: rgba(255,255,255,0.03);
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #a78bfa; background: rgba(167,139,250,0.1);
+            transform: scale(1.01);
+        }
+        .drop-zone.has-image { padding: 1rem; border-style: solid; border-color: #8b5cf6; }
+        .drop-zone .drop-icon { font-size: 2.5rem; margin-bottom: 0.5rem; display: block; }
+        .drop-zone .drop-text { color: rgba(255,255,255,0.7); font-size: 0.95rem; }
+        .drop-zone .drop-text strong { color: #a78bfa; }
+        .preview-container { position: relative; display: inline-block; max-width: 100%; }
+        .preview-container img {
+            max-width: 100%; max-height: 250px; border-radius: 12px;
+            display: block; animation: fadeIn 0.5s ease;
+        }
+        .remove-btn {
+            position: absolute; top: -10px; right: -10px; width: 32px; height: 32px;
+            border-radius: 50%; border: none; background: #ef4444; color: #fff;
+            font-size: 1.2rem; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(239,68,68,0.4); transition: all 0.2s ease;
+        }
+        .remove-btn:hover { transform: scale(1.1) rotate(90deg); background: #dc2626; }
+        #output-area { animation: fadeIn 0.5s ease; }
+        .result-card { animation: fadeInUp 0.6s ease; }
+        .result-card img {
+            width: 100%; border-radius: 16px; margin-top: 1rem;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.5); animation: fadeIn 0.8s ease;
+        }
+        .loader { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 2rem; }
+        .spinner {
+            width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.15);
+            border-top-color: #a78bfa; border-radius: 50%; animation: spin 1s linear infinite;
+        }
+        .loader p { color: rgba(255,255,255,0.7); }
+        .error-msg {
+            background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4);
+            color: #fca5a5; padding: 1rem; border-radius: 12px;
+            text-align: center; animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <header class="header">
+            <h1>✨ AI Image Studio</h1>
+            <p>Create and transform images with the power of AI</p>
+        </header>
+
+        <div class="card">
+            <h2><span class="icon">🎨</span> Generate New Image</h2>
+            <textarea id="prompt-input" rows="3" placeholder="Describe the image you want to create... (e.g., A serene mountain landscape at sunset with golden clouds)"></textarea>
+            <button class="btn" id="generate-btn" onclick="generateImage()">
+                <span class="btn-text">✨ Generate Image</span>
+            </button>
+        </div>
+
+        <div class="card">
+            <h2><span class="icon">🖼️</span> Edit Existing Image</h2>
+            <div class="drop-zone" id="drop-zone">
+                <div id="drop-placeholder">
+                    <span class="drop-icon">📸</span>
+                    <div class="drop-text">
+                        <strong>Click to browse</strong> or drag & drop an image here<br>
+                        <small>Supports JPG, PNG, WEBP</small>
+                    </div>
+                </div>
+                <div class="preview-container" id="preview-container" style="display:none;">
+                    <img id="preview-img" alt="Preview">
+                    <button class="remove-btn" onclick="removeImage(event)" title="Remove">&times;</button>
+                </div>
+                <input type="file" id="file-input" accept="image/*" style="display:none;">
+            </div>
+            <textarea id="edit-prompt-input" rows="3" placeholder="What would you like to change? (e.g., Make the sky purple and add stars)"></textarea>
+            <button class="btn" id="edit-btn" onclick="editImage()">
+                <span class="btn-text">🪄 Edit Image</span>
+            </button>
+        </div>
+
+        <div id="output-area"></div>
+    </div>
+
+    <script src="https://js.puter.com/v2/"></script>
+    <script>
+        const outputArea = document.getElementById('output-area');
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const previewImg = document.getElementById('preview-img');
+        const previewContainer = document.getElementById('preview-container');
+        const dropPlaceholder = document.getElementById('drop-placeholder');
+        let currentImageDataUrl = null;
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault(); dropZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) handleFile(file);
+        });
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+
+        function handleFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                currentImageDataUrl = e.target.result;
+                previewImg.src = currentImageDataUrl;
+                previewContainer.style.display = 'block';
+                dropPlaceholder.style.display = 'none';
+                dropZone.classList.add('has-image');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage(e) {
+            e.stopPropagation();
+            currentImageDataUrl = null; fileInput.value = '';
+            previewContainer.style.display = 'none';
+            dropPlaceholder.style.display = 'block';
+            dropZone.classList.remove('has-image');
+        }
+
+        function showLoader(text) {
+            outputArea.innerHTML = `
+                <div class="card result-card">
+                    <div class="loader">
+                        <div class="spinner"></div>
+                        <p>${text}</p>
+                    </div>
+                </div>`;
+        }
+
+        function showError(msg) {
+            outputArea.innerHTML = `<div class="card result-card"><div class="error-msg">⚠️ ${msg}</div></div>`;
+        }
+
+        function showResult(imageElement, title) {
+            outputArea.innerHTML = `
+                <div class="card result-card">
+                    <h2><span class="icon">🎉</span> ${title}</h2>
+                    <div id="result-holder"></div>
+                </div>`;
+            document.getElementById('result-holder').appendChild(imageElement);
+        }
+
+        async function generateImage() {
+            const prompt = document.getElementById('prompt-input').value.trim();
+            if (!prompt) { alert("Please enter a prompt first!"); return; }
+            const btn = document.getElementById('generate-btn');
+            btn.disabled = true;
+            showLoader("Creating your image...");
+            try {
+                const imageElement = await puter.ai.txt2img(prompt, { model: "gpt-image-1" });
+                showResult(imageElement, "Your Generated Image");
+            } catch (error) {
+                showError(error.message || "Something went wrong. Please try again.");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function editImage() {
+            const editPrompt = document.getElementById('edit-prompt-input').value.trim();
+            if (!currentImageDataUrl) { alert("Please upload an image first!"); return; }
+            if (!editPrompt) { alert("Please describe the changes you want!"); return; }
+            const btn = document.getElementById('edit-btn');
+            btn.disabled = true;
+            showLoader("Transforming your image...");
+            try {
+                const imageElement = await puter.ai.txt2img(editPrompt, {
+                    model: "gemini-2.5-flash-image-preview",
+                    input_images: [currentImageDataUrl]
+                });
+                showResult(imageElement, "Your Edited Image");
+            } catch (error) {
+                showError(error.message || "Something went wrong. Please try again.");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
