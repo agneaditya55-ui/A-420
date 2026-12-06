@@ -109,8 +109,8 @@
             <p>Create and transform images with the power of AI</p>
         </header>
 
-        <!-- NEW: Credit & Usage Dashboard -->
-        <div class="dashboard" id="usage-dashboard" style="display:none;">
+        <!-- Dashboard -->
+        <div class="dashboard" id="usage-dashboard">
             <div class="stat-row">
                 <span class="stat-label">Monthly Credits</span>
                 <span class="stat-value" id="monthly-credits-text">Loading...</span>
@@ -167,52 +167,46 @@
 
         // Initialize UI on load
         window.addEventListener('load', async () => {
-            // Check if user is signed in, then show dashboard
-            if (typeof puter !== 'undefined' && puter.auth.isSignedIn()) {
-                document.getElementById('usage-dashboard').style.display = 'flex';
-                await updateUsageDashboard();
-            }
+            await updateUsageDashboard();
         });
 
         // Update Credit Bar and Daily Count
         async function updateUsageDashboard() {
-            try {
-                // 1. Fetch Real-time Monthly Usage from Puter
-                const usage = await puter.auth.getMonthlyUsage();
-                const remaining = usage.allowanceInfo.remaining;
-                
-                // Update Text
-                document.getElementById('monthly-credits-text').innerText = `${Math.floor(remaining)} Credits Remaining`;
-                
-                // Update Progress Bar
-                const percentage = (remaining / TOTAL_MONTHLY_CREDITS) * 100;
-                const bar = document.getElementById('monthly-bar-fill');
-                bar.style.width = `${percentage}%`;
-                
-                // Color coding based on remaining credits
-                if (percentage < 20) {
-                    bar.className = 'progress-fill danger';
-                } else if (percentage < 50) {
-                    bar.className = 'progress-fill warning';
-                } else {
-                    bar.className = 'progress-fill';
-                }
+            // 1. Fetch Daily Usage from LocalStorage (Yeh hamesha chalega)
+            const today = new Date().toDateString(); 
+            let dailyData = JSON.parse(localStorage.getItem('puter_daily_usage'));
+            
+            if (!dailyData || dailyData.date !== today) {
+                dailyData = { date: today, count: 0 };
+                localStorage.setItem('puter_daily_usage', JSON.stringify(dailyData));
+            }
+            document.getElementById('daily-usage-text').innerText = `${dailyData.count} / ${DAILY_RECOMMENDED_LIMIT}`;
 
-                // 2. Fetch Daily Usage from LocalStorage
-                const today = new Date().toDateString(); // e.g., "Mon Jan 01 2024"
-                let dailyData = JSON.parse(localStorage.getItem('puter_daily_usage'));
-                
-                // If it's a new day, reset the daily counter
-                if (!dailyData || dailyData.date !== today) {
-                    dailyData = { date: today, count: 0 };
-                    localStorage.setItem('puter_daily_usage', JSON.stringify(dailyData));
+            // 2. Fetch Real-time Monthly Usage from Puter
+            try {
+                if (typeof puter !== 'undefined' && puter.auth.isSignedIn()) {
+                    const usage = await puter.auth.getMonthlyUsage();
+                    const remaining = usage.allowanceInfo.remaining;
+                    
+                    document.getElementById('monthly-credits-text').innerText = `${Math.floor(remaining)} Credits Remaining`;
+                    
+                    const percentage = (remaining / TOTAL_MONTHLY_CREDITS) * 100;
+                    const bar = document.getElementById('monthly-bar-fill');
+                    bar.style.width = `${percentage}%`;
+                    
+                    if (percentage < 20) {
+                        bar.className = 'progress-fill danger';
+                    } else if (percentage < 50) {
+                        bar.className = 'progress-fill warning';
+                    } else {
+                        bar.className = 'progress-fill';
+                    }
+                } else {
+                    document.getElementById('monthly-credits-text').innerText = "Sign in to view";
                 }
-                
-                // Update Daily Text
-                document.getElementById('daily-usage-text').innerText = `${dailyData.count} / ${DAILY_RECOMMENDED_LIMIT}`;
-                
             } catch (e) {
-                console.log("Not signed in yet or error fetching usage.");
+                console.log("Error fetching credits:", e);
+                document.getElementById('monthly-credits-text').innerText = "Sign in to view";
             }
         }
 
@@ -220,11 +214,10 @@
         function checkDailyLimit() {
             const dailyData = JSON.parse(localStorage.getItem('puter_daily_usage'));
             if (dailyData && dailyData.count >= DAILY_RECOMMENDED_LIMIT) {
-                // Warning popup (User can still choose to proceed)
                 const proceed = confirm(`⚠️ Warning: Aap aaj ki recommended limit (${DAILY_RECOMMENDED_LIMIT} images) tak pahunch gaye hain.\n\nKya aap phir bhi generate karna chahte hain? (Isse aapka monthly credit jaldi khatam ho sakta hai)`);
                 return proceed;
             }
-            return true; // Allow generation
+            return true; 
         }
 
         // Function to log usage after successful generation
@@ -235,11 +228,11 @@
             if (dailyData.date === today) {
                 dailyData.count += 1;
             } else {
-                dailyData = { date: today, count: 1 }; // Reset for new day
+                dailyData = { date: today, count: 1 }; 
             }
             
             localStorage.setItem('puter_daily_usage', JSON.stringify(dailyData));
-            updateUsageDashboard(); // Refresh the UI instantly
+            updateUsageDashboard(); 
         }
 
         // --- UI LOGIC (Drag & Drop, etc.) ---
@@ -292,7 +285,7 @@
                     <button class="download-btn" onclick="downloadImage()">⬇️ Download Image</button>
                 </div>`;
             document.getElementById('result-holder').appendChild(imageElement);
-            logGeneration(); // Log the usage after showing result!
+            logGeneration(); // Log the usage after showing result
         }
 
         async function downloadImage() {
@@ -314,16 +307,15 @@
             const prompt = document.getElementById('prompt-input').value.trim();
             if (!prompt) { alert("Please enter a prompt first!"); return; }
             
-            if (!checkDailyLimit()) return; // Check daily limit warning
+            if (!checkDailyLimit()) return; 
 
             const btn = document.getElementById('generate-btn');
             btn.disabled = true;
             showLoader("Creating your image...");
             try {
                 const imageElement = await puter.ai.txt2img(prompt, { model: "gpt-image-2" });
-                // If sign in popup was shown, show dashboard after success
-                document.getElementById('usage-dashboard').style.display = 'flex';
                 showResult(imageElement, "Your Generated Image");
+                updateUsageDashboard(); // Update credits after success
             } catch (error) {
                 showError(error.message || "Something went wrong.");
             } finally {
@@ -336,7 +328,7 @@
             if (!currentImageDataUrl) { alert("Please upload an image first!"); return; }
             if (!editPrompt) { alert("Please describe the changes you want!"); return; }
             
-            if (!checkDailyLimit()) return; // Check daily limit warning
+            if (!checkDailyLimit()) return; 
 
             const btn = document.getElementById('edit-btn');
             btn.disabled = true;
@@ -346,8 +338,8 @@
                     model: "gemini-3.1-flash-image",
                     input_images: [currentImageDataUrl]
                 });
-                document.getElementById('usage-dashboard').style.display = 'flex';
                 showResult(imageElement, "Your Edited Image");
+                updateUsageDashboard(); // Update credits after success
             } catch (error) {
                 showError(error.message || "Something went wrong.");
             } finally {
